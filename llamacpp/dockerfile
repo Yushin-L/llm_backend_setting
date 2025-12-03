@@ -1,0 +1,29 @@
+FROM nvidia/cuda:12.4.1-cudnn-devel-ubuntu22.04
+
+# 환경 설정
+ENV DEBIAN_FRONTEND=noninteractive
+
+# 필수 패키지 설치 (Python, pip, C/C++ 컴파일러 등)
+RUN apt-get update && apt-get install -y pciutils build-essential cmake curl libcurl4-openssl-dev git
+
+WORKDIR /app
+
+RUN git clone https://github.com/ggml-org/llama.cpp
+
+# 빌드
+RUN cmake -S llama.cpp -B llama.cpp/build -DBUILD_SHARED_LIBS=OFF -DGGML_CUDA=ON -DLLAMA_CURL=ON -DLLAMA_SERVER=ON \
+    && cmake --build llama.cpp/build --config Release -j --target llama-server
+
+# 실행 권한 부여
+RUN chmod +x llama.cpp/build/bin/llama-server
+
+# 환경 변수 설정
+ENV LD_LIBRARY_PATH=/app/llama.cpp/build/lib:$LD_LIBRARY_PATH
+
+# 모델 경로 설정 및 서버 실행
+CMD ["./llama.cpp/build/bin/llama-server", \
+     "--model", "/data/models/qwen-3-235B-A22B-GGUF/Qwen3-235B-A22B-UD-Q4_K_XL-merge.gguf", \
+     "--host", "0.0.0.0", \
+     "--port", "8000", \
+     "--alias", "qwen-3-235b-a22b",\
+     "--ctx-size","40960"]

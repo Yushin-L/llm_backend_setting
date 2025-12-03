@@ -1,0 +1,53 @@
+services:
+  llm_server:
+    container_name: llm_server
+    image: ollama/ollama:latest
+    pull_policy: always
+    ports:
+      - "8004:11434"
+    volumes:
+      - /data/ollama_models:/root/.ollama
+    environment:
+      - OLLAMA_HOST=0.0.0.0
+      - OLLAMA_DEBUG=1
+    runtime: nvidia
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["2"]
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - mcp_network
+
+  warmup-gptoss:
+    image: curlimages/curl:8.9.0
+    depends_on:
+      llm_server:
+        condition: service_healthy
+    command:
+      - sh
+      - -lc
+      - |
+          set -e
+          curl -sf -H 'Content-Type: application/json' \
+            -X POST http://llm_server:11434/api/pull \
+            --data '{"model":"gpt-oss:20b"}'
+          curl -sf -H 'Content-Type: application/json' \
+            -X POST http://llm_server:11434/api/generate \
+            --data '{"model":"gpt-oss:20b","prompt":"ping","keep_alive":-1}'
+    restart: "no"
+    networks:
+      - mcp_network
+
+networks:
+  mcp_network:
+    external: true
+    name: mcp_network

@@ -1,0 +1,38 @@
+version: '3'
+
+services:
+  gemma-3-27b-it:
+    image: vllm/vllm-openai:latest
+    # ports:
+    #   - "8000:8000"
+    container_name: gemma-3-27b-it
+    hostname: gemma-3-27b-it
+    volumes:
+      - /data/models/gemma-3-27b-it:/gemma-3-27b-it:ro
+    ipc: host
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["0","1"]
+              capabilities: [gpu]
+    runtime: nvidia
+    command: 
+      - "--model=/gemma-3-27b-it"
+      - "--served-model-name=gemma-3-27b-it"
+      - "--uvicorn-log-level=debug"
+      - "--api-key=abc123"
+      - "--dtype=bfloat16"
+      - "--max-model-len=32768"
+      - "--chat-template-content-format=auto"
+      - "--gpu-memory-utilization=0.85"
+      - "--tensor-parallel-size=2"
+      - "--trust-remote-code"
+    networks:
+      - mcp_network
+
+networks:
+  mcp_network:
+    external: true
+    name: mcp_network

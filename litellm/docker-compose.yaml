@@ -1,0 +1,96 @@
+# version: '3'
+
+# services:
+#   litellm-pgdb:
+#     build:
+#       context: Postgresql
+#       dockerfile: Dockerfile
+#     image:
+#       postgresql15
+#     ports:
+#       - "8001:5432"
+#     restart: always
+#     cpus: "2"
+#     mem_limit: "4g"
+#     environment:
+#       POSTGRES_PASSWORD: "HardPAssWord"
+#       POSTGRES_DB: "litellm-base"
+#     volumes:
+#       - /data/code/llm_backends/litellm/backup:/var/lib/postgresql/data
+#     healthcheck:
+#       test: ["CMD", "pg_isready", "-U", "postgres"]
+#       interval: 5s
+#       timeout: 5s
+#       retries: 5   
+#     networks:
+#       - mcp_network
+
+#   litellm:
+#     image: litellm/litellm:v1.76.1-stable
+#     ports:
+#       - "4000:4000"
+#     volumes:
+#       - ./litellm-config.yaml:/app/config.yaml:ro  # 로컬 설정 파일을 컨테이너로 복사
+#     command: 
+#       - "--config=/app/config.yaml"
+#     depends_on:
+#       - litellm-pgdb
+#     networks:
+#       - mcp_network
+#     environment:
+#       - MAX_STRING_LENGTH_PROMPT_IN_DB=250000
+
+
+# networks:
+#   mcp_network:
+#     external: true
+#     name: mcp_network
+
+
+version: '3'
+
+services:
+  litellm-pgdb:
+    image: postgresql15
+    ports:
+      - "8001:5432"
+    restart: always
+    cpus: "2"
+    mem_limit: "4g"
+    environment:
+      POSTGRES_PASSWORD: "HardPAssWord"
+      POSTGRES_DB: "litellm-base"
+      POSTGRES_USER: "postgres"
+    volumes:
+      - /data/code/llm_backends/litellm/backup:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5   
+    networks:
+      - mcp_network
+
+  litellm:
+    image: litellm/litellm:v1.76.1-stable
+    ports:
+      - "4000:4000"
+    volumes:
+      - ./litellm-config.yaml:/app/config.yaml:ro
+    command: 
+      - "--config=/app/config.yaml"
+    depends_on:
+      litellm-pgdb:
+        condition: service_healthy
+    networks:
+      - mcp_network
+    environment:
+      - MAX_STRING_LENGTH_PROMPT_IN_DB=250000
+      - DATABASE_URL=postgresql://postgres:HardPAssWord@litellm-pgdb:5432/litellm-base
+      - LITELLM_MASTER_KEY=sk-djfudnsqlalfqjsgh
+      - DISABLE_SCHEMA_UPDATE=false
+
+networks:
+  mcp_network:
+    external: true
+    name: mcp_network

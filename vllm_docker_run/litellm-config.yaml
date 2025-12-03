@@ -1,0 +1,42 @@
+model_list:
+  - model_name: qwen-3-32b
+    litellm_params:
+      model: hosted_vllm/qwen-3-32b
+      api_base: http://qwen-3-32b-1:8000/v1/
+      api_key: abc123
+
+  - model_name: qwen-3-32b
+    litellm_params:
+      model: hosted_vllm/qwen-3-32b
+      api_base: http://qwen-3-32b-2:8000/v1/
+      api_key: abc123
+
+  # - model_name: qwen-3-235b
+  #   litellm_params:
+  #     model: hosted_vllm/qwen-3-235b
+  #     api_base: http://qwen-3-235b:8000/v1/
+  #     api_key: abc123
+
+  # - model_name: qwen-2.5-vl-72b
+  #   litellm_params:
+  #     model: hosted_vllm/qwen-2.5-vl-72b
+  #     api_base: http://qwen-2.5-vl-72b:8000/v1/
+  #     api_key: abc123
+
+  # - model_name: Nanonets-OCR-s
+  #   litellm_params:
+  #     model: hosted_vllm/nanonets-ocr-s
+  #     api_base: http://Nanonets-OCR-s:8000/v1/
+  #     api_key: abc123
+
+# litellm_settings:
+#   cache: True
+#   cache_params:
+#     type: disk
+#     disk_cache_dir: /tmp/litellm-cache  # OPTIONAL, default to ./.litellm_cache
+#   success_callback: ["langfuse"]
+
+general_settings: 
+  master_key: sk-1234
+  database_url: "postgresql://postgres:HardPAssWord@postgres:5432/litellm-base"
+  store_prompts_in_spend_logs: true

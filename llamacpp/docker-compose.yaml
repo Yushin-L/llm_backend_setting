@@ -1,0 +1,18 @@
+services:
+  llamacpp:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: llamacpp
+    pull_policy: always
+    volumes:
+      - /data:/data
+    runtime: nvidia
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 4
+              capabilities: [gpu]
+    restart: unless-stopped

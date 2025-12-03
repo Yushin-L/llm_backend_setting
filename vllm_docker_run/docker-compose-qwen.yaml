@@ -1,0 +1,140 @@
+version: '3'
+
+services:
+  # qwen3-embedding-8b:
+  #   image: vllm/vllm-openai:latest
+  #   # ports:
+  #   #   - "8002:8000"
+  #   volumes:
+  #     - /data/models/Qwen3-Embedding-8B:/Qwen3-Embedding-8B:ro
+  #   ipc: host
+  #   deploy:
+  #     resources:
+  #       reservations:
+  #         devices:
+  #           - driver: nvidia
+  #             device_ids: ["3"] # 
+  #             capabilities: [gpu]
+  #   runtime: nvidia
+  #   command: 
+  #     - "--model=/Qwen3-Embedding-8B"
+  #     - "--served-model-name=qwen3-embedding-8b"
+  #     - "--uvicorn-log-level=debug"
+  #     - "--api-key=abc123"
+  #     - "--gpu-memory-utilization=0.95"
+  #     - "--dtype=auto"
+  #     - "--tensor-parallel-size=1"
+  #     - "--task=embed"
+  #   networks:
+  #     - mcp_network
+
+  # qwen-3-80b-1:
+  #   image: vllm/vllm-openai:latest
+  #   container_name: qwen-3-80b-1
+  #   hostname: qwen-3-80b-1
+  #   # ports:
+  #   #   - "8000:8000"
+  #   volumes:
+  #     - /data/models/Qwen3-Next-80B-A3B-Instruct:/qwen-3-80b:ro
+  #   ipc: host
+  #   # gpus: "device=0,1"
+  #   environment:
+  #   #   - NVIDIA_VISIBLE_DEVICES=0,1
+  #   #   - NVIDIA_DRIVER_CAPABILITIES=compute,utility
+  #     - VLLM_ALLOW_LONG_MAX_MODEL_LEN=1
+  #   deploy:
+  #     resources:
+  #       reservations:
+  #         devices:
+  #           - driver: nvidia
+  #             device_ids: ["0","1"]
+  #             capabilities: [gpu]
+  #   runtime: nvidia
+  #   command: 
+  #     - "--model=/qwen-3-80b"
+  #     - "--served-model-name=qwen-3-80b"
+  #     - "--uvicorn-log-level=debug"
+  #     - "--api-key=abc123"
+  #     - "--gpu-memory-utilization=0.90"
+  #     - "--dtype=auto"
+  #     - "--tensor-parallel-size=2"
+  #     - "--enable-auto-tool-choice"
+  #     - "--tool-call-parser=hermes"
+  #     - "--no-enable-chunked-prefill"
+  #     - "--max-num-batched-tokens=4096"
+  #     # - "--speculative-config={\"method\": \"qwen3_next_mtp\", \"num_speculative_tokens\": 2}"
+  #   networks:
+  #     - mcp_network
+
+  # qwen-3-30b-a3b-1:
+  #   image: vllm/vllm-openai:latest
+  #   # ports:
+  #   #   - "8000:8000"
+  #   volumes:
+  #     - /data/models/Qwen3-30B-A3B-Instruct-2507:/qwen-3-30b-a3b:ro
+  #   ipc: host
+  #   deploy:
+  #     resources:
+  #       reservations:
+  #         devices:
+  #           - driver: nvidia
+  #             device_ids: ["2"]
+  #             capabilities: [gpu]
+  #   runtime: nvidia
+  #   command: 
+  #     - "--model=/qwen-3-30b-a3b"
+  #     - "--served-model-name=qwen-3-30b-a3b"
+  #     - "--uvicorn-log-level=debug"
+  #     - "--api-key=abc123"
+  #     - "--max-model-len=65536"
+  #     - "--gpu-memory-utilization=0.95"
+  #     - "--dtype=auto"
+  #     - "--tensor-parallel-size=1"
+  #     - "--enable-auto-tool-choice"
+  #     - "--tool-call-parser=hermes"
+  #     - "--enable-chunked-prefill"
+  #     - "--max-num-batched-tokens=4096"
+  #   networks:
+  #     - mcp_network
+
+  qwen-3-235b:
+    image: vllm/vllm-openai:latest
+    container_name: qwen-3-235b
+    hostname: qwen-3-235b
+    # ports:
+    #   - "8001:8000"
+    volumes:
+      - /data/models/Qwen3-235B-A22B-Instruct-2507-INT4-W4A16:/Qwen3-235B-A22B-Instruct-2507-INT4-W4A16:ro
+    ipc: host
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["0","1","2","3"]
+              capabilities: [gpu]
+    runtime: nvidia
+    # environment:
+    #   - VLLM_USE_V1=0  # V1 엔진 비활성화
+    command: 
+      - "--model=/Qwen3-235B-A22B-Instruct-2507-INT4-W4A16"
+      - "--served-model-name=qwen-3-235b"
+      - "--uvicorn-log-level=debug"
+      - "--api-key=abc123"
+      - "--max-model-len=131072"
+      - "--gpu-memory-utilization=0.95"
+      - "--tensor-parallel-size=4"
+      - "--enable-auto-tool-choice"
+      - "--tool-call-parser=hermes"
+      - "--enable-chunked-prefill"
+      - "--max-num-batched-tokens=4096"
+      - "--max-num-seqs=16"
+    networks:
+      - mcp_network
+
+
+
+networks:
+  mcp_network:
+    external: true
+    name: mcp_network

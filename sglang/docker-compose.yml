@@ -1,0 +1,26 @@
+services:
+  gpt-oss-120b:
+    build:
+      context: .  # Dockerfile이 있는 디렉토리
+      dockerfile: Dockerfile
+    container_name: gpt-oss-120b
+    volumes:
+      - /data/models/gpt-oss-120b-bf16:/gpt-oss-120b-bf16:ro
+    restart: always
+    # ports:
+    #   - 8001:30000
+    entrypoint: python3 -m sglang.launch_server
+    command: --model-path /gpt-oss-120b-bf16
+      --host 0.0.0.0
+      --port 30000
+      --tp 4
+      --mem-fraction-static 0.95
+      --max-total-tokens 131072
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["0","1","2","3"]
+              capabilities: [gpu]
+    

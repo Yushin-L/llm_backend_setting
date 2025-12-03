@@ -1,0 +1,19 @@
+# config.yaml
+
+host: "0.0.0.0"
+port: 8000
+uvicorn-log-level: "debug"
+dtype: "auto"
+api-key: "pw8520"
+served-model-name: "qwen-3-32b"
+tensor-parallel-size: 2
+# enable-auto-tool-choice: True
+# tool-call-parser: hermes
+# tool-call-parser: pythonic
+# enable-reasoning: True
+# reasoning-parser: deepseek_r1
+# chat-template: /home/ubuntu/vllm_docker_run/tool_chat_template_gemma3_pythonic.jinja
+gpu-memory-utilization: 0.95
+max-model-len: 65536
+tokenizer: /data/hub/models--Qwen--Qwen3-32B/snapshots/ba1f828c09458ab0ae83d42eaacc2cf8720c7957
+# swap-space: 32

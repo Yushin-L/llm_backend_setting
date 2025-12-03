@@ -1,0 +1,44 @@
+version: '3'
+
+services:
+  glm-4.5-air:
+    build:
+      context: .
+    image: vllm/vllm-openai:latest
+    container_name: glm-4.5-air
+    hostname: glm-4.5-air
+    # ports:
+    #   - "8000:8000"
+    volumes:
+      - /data/models/GLM-4.5-Air:/GLM-4.5-Air:ro
+    ipc: host
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["0","1","2","3"]
+              capabilities: [gpu]
+    runtime: nvidia
+    command: 
+      - "--model=/GLM-4.5-Air"
+      - "--served-model-name=glm-4.5-air"
+      - "--uvicorn-log-level=debug"
+      - "--api-key=abc123"
+      - "--max-model-len=65536"
+      - "--gpu-memory-utilization=0.95"
+      - "--dtype=auto"
+      - "--tensor-parallel-size=4"
+      - "--enable-auto-tool-choice"
+      - "--tool-call-parser=hermes"
+      - "--enable-chunked-prefill"
+      - "--max-num-batched-tokens=4096"
+      # - "--enable-reasoning"
+      # - "--reasoning-parser=qwen3"
+    networks:
+      - mcp_network
+
+networks:
+  mcp_network:
+    external: true
+    name: mcp_network

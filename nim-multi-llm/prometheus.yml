@@ -1,0 +1,16 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  # 1) NIM LLM 서비스 메트릭
+  - job_name: "llm-nim"
+    metrics_path: /v1/metrics       # 일부 버전은 /v1/metrics 인 경우도 있어서 둘 다 테스트해보는 게 좋음
+    static_configs:
+      - targets: ["llm-nim:8000"]
+
+  # 2) Triton Inference Server 메트릭 (NIM 내부 8002 포트)
+  - job_name: "llm-nim-triton"
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["llm-nim:8002"]
